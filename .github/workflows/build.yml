@@ -6,22 +6,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install dependencies
+      - name: Install build dependencies
         run: |
           sudo apt update
-          sudo apt install -y git make clang lld libplist-dev wget unzip xz-utils
-      - name: Download Theos (mirror)
+          sudo apt install -y git make clang lld libplist-dev wget xz-utils
+
+      - name: Clone Theos
         run: |
-          git clone --depth 1 https://mirror.ghproxy.com/https://github.com/theos/theos.git $HOME/theos
+          git clone --depth 1 https://github.com/theos/theos.git $HOME/theos
           echo "THEOS=$HOME/theos" >> $GITHUB_ENV
+
+      - name: Download iOS 15.0 SDK
+        run: |
           mkdir -p $HOME/theos/sdks
           cd $HOME/theos/sdks
-          # ghproxy加速SDK下载
-          wget -q https://mirror.ghproxy.com/https://github.com/theos/sdks/raw/master/iPhoneOS15.0.sdk.tar.xz
+          wget -q https://github.com/theos/sdks/raw/master/iPhoneOS15.0.sdk.tar.xz
           tar -xf iPhoneOS15.0.sdk.tar.xz
-      - name: Build Tweak
+
+      - name: Build dylib
         run: make clean && make
-      - name: Upload dylib
+
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: HvfUnlock-dylib
