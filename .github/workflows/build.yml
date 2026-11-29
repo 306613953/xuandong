@@ -2,21 +2,20 @@ name: Build Tweak
 on: [push]
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Theos (mirror)
-        uses: theos/setup-theos@v1
+      - name: Setup Theos
+        uses: Lessica/setup-theos@main
         with:
-          version: rolling
           sdk: iPhoneOS15.0
 
       - name: Build
         run: make clean && make
 
-      - name: Upload dylib
+      - name: Upload
         uses: actions/upload-artifact@v4
         with:
-          name: HvfUnlock-dylib
+          name: HvfUnlock
           path: ./obj/HvfUnlock.dylib
